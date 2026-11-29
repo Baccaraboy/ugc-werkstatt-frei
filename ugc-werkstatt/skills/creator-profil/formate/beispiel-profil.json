@@ -1,7 +1,7 @@
 {
   "$schema": "./profil.schema.json",
   "format": "profil",
-  "formatfassung": 2,
+  "formatfassung": 3,
   "angelegt_am": "2026-11-23",
   "geaendert_am": "2026-11-23",
   "creator": {
@@ -1014,5 +1014,18 @@
     "eingang": "~/Filme/Eingang",
     "export": "~/Filme/Export",
     "sicherungsziel": "/Volumes/Sicherung"
+  },
+  "erscheinungsbild": {
+    "schrift": "Georgia",
+    "hell": {
+      "grund": "#FAF7EF",
+      "text": "#192D2B",
+      "akzent": "#186151"
+    },
+    "dunkel": {
+      "grund": "#112723",
+      "text": "#F9F6EE",
+      "akzent": "#8CD9B8"
+    }
   }
 }

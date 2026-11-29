@@ -4,12 +4,12 @@
     "art": "ki",
     "name": "Creator-Profil",
     "ladentext": {
-      "versprechen": "In etwa zehn Minuten fragt dich dein Chat nach deinen Preisen, deiner Nische und deinem Schreibstil. Daraus entsteht dein Profil. Alle drei Produkte der Werkstatt lesen es, wenn du einen Auftrag beginnst.",
+      "versprechen": "In etwa zehn Minuten fragt dich dein Chat nach deinen Preisen, deiner Nische und deinem Schreibstil. Daraus entsteht dein Profil. Die Werkstatt-Produkte lesen deine Angaben aus diesem Profil. Das Büro-Board übernimmt daraus deine Farben und deine Schrift.",
       "beispiel": "Du drehst Küchenvideos und schreibst Marken mit „du“ an. Du gibst fünf deiner Nachrichten als Beispiele mit. Wenn du später eine Anfrage zu einem Schneebrett beantwortest, kennt der Chat deine Anrede und greift auf deine hinterlegten Preise zu.",
-      "download": "Du bekommst den Fragenkatalog zum Einrichten, die gemeinsame Anweisung für dein Projekt und eine Anleitung. Am Ende des Gesprächs hast du deine persönliche Profildatei für die drei Produkte."
+      "download": "Du lädst eine Datei für Claude oder für ChatGPT. Darin stecken die Fragen zu deinen Preisen, Themen und deinem Ton. Am Ende bekommst du deine persönliche Profildatei. Für das Gespräch reicht ein kostenloses Konto."
     },
-    "stand": "2026-11-26",
-    "neu": "Im eigenen Büro fragt der Chat nach fehlenden Preisen und Einstellungen. Beispielwerte verwendet er nur, wenn du ausdrücklich um einen Probelauf bittest.",
+    "stand": "2026-11-29",
+    "neu": "Die Produktbeschreibung zeigt dir, wie das Büro-Board Farben und Schrift aus deinem Profil übernimmt.",
     "frei": true,
     "laeuft": "überall",
     "phase": "Jeden Tag",
@@ -23,7 +23,7 @@
       ],
       "raus": [
         "eine geprüfte profil.json für dein Büro",
-        "eine Projekt-Anweisung für alle drei Produkte"
+        "eine kurze Übersicht der gespeicherten Angaben"
       ],
       "fragt": [
         "nach fehlenden Angaben oder Änderungswünschen"
@@ -38,16 +38,18 @@
         "eine vorhandene Datei still ersetzen"
       ]
     },
-    "fassung": "1.3",
+    "fassung": "1.6",
     "zuschnitt": [
-      "gpt",
       "claude",
-      "datei"
+      "chatgpt"
     ],
     "downloads": {
-      "paket_zip": "paket/creator-profil-1.3.zip",
-      "claude_zip": "skills/creator-profil.zip",
-      "gpt": "gpt/creator-profil/"
+      "claude_datei": "chat/creator-profil-fuer-claude.txt",
+      "chatgpt_datei": "chat/creator-profil-fuer-chatgpt.txt"
+    },
+    "einrichtung": {
+      "anleitung": "https://marius-ugc.de/werkstatt/einrichten",
+      "erster_satz": "Richte mein Creator-Profil ein."
     }
   },
   {

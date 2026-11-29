@@ -18,7 +18,7 @@ import json
 import re
 import sys
 
-FASSUNGEN = {"profil": 2, "auftrag": 4, "video-vorgabe": 1}
+FASSUNGEN = {"profil": 3, "auftrag": 4, "video-vorgabe": 1}
 
 
 def auftrag_1_auf_2(auftrag):
@@ -66,8 +66,13 @@ def profil_1_auf_2(profil):
     return profil
 
 
+def profil_2_auf_3(profil):
+    # Das optionale Erscheinungsbild wird erst auf Wunsch des Creators ergänzt.
+    return profil
+
+
 SCHRITTE = {
-    "profil": {1: profil_1_auf_2},
+    "profil": {1: profil_1_auf_2, 2: profil_2_auf_3},
     "auftrag": {1: auftrag_1_auf_2, 2: auftrag_2_auf_3, 3: auftrag_3_auf_4},
     "video-vorgabe": {},
 }

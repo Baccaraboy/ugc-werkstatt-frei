@@ -22,8 +22,8 @@
     "$schema": { "type": "string" },
     "format": { "const": "profil" },
     "formatfassung": {
-      "const": 2,
-      "description": "Die Fassung dieses Formats. Steigt nur, wenn sich ein Feld ändert; Updates der Lieferung wandeln ältere Dateien um, statt sie zu überschreiben. Fassung 2 (P3a, 24.11.2026): neues Feld `sprechtempo`; `formate/umwandeln.py` ergänzt es als null."
+      "const": 3,
+      "description": "P8a (27.11.2026). Fassung 3 ergänzt das optionale Erscheinungsbild. Beim Lesen früherer Profile bleibt es offen."
     },
     "angelegt_am": { "$ref": "gemeinsam.schema.json#/$defs/datum" },
     "geaendert_am": { "$ref": "gemeinsam.schema.json#/$defs/datum" },
@@ -184,6 +184,17 @@
         }
       }
     },
+    "erscheinungsbild": {
+      "type": ["object", "null"],
+      "description": "Optionale Farben für Text und Akzent auf dem Hintergrund sowie eine lokal verfügbare Schriftfamilie. Ohne Angabe gilt der Werkstatt-Stil.",
+      "additionalProperties": false,
+      "required": ["hell", "dunkel", "schrift"],
+      "properties": {
+        "hell": { "$ref": "#/$defs/palette" },
+        "dunkel": { "$ref": "#/$defs/palette" },
+        "schrift": { "type": "string", "pattern": "^[A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9 -]{0,63}$", "maxLength": 64 }
+      }
+    },
     "buero": {
       "type": "object",
       "additionalProperties": false,
@@ -194,6 +205,19 @@
         "export": { "$ref": "gemeinsam.schema.json#/$defs/einzeilig" },
         "sicherungsziel": { "$ref": "gemeinsam.schema.json#/$defs/einzeilig" }
       }
+    }
+  },
+  "$defs": {
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["grund", "text", "akzent"],
+      "properties": {
+        "grund": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "minLength": 7, "maxLength": 7 },
+        "text": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "minLength": 7, "maxLength": 7 },
+        "akzent": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "minLength": 7, "maxLength": 7 }
+      },
+      "x-mindestkontrast": 4.5
     }
   }
 }

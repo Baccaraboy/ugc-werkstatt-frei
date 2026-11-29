@@ -32,6 +32,12 @@ def _ist(wert, typ):
     raise ValueError("Unbekannter Typ im Schema: " + typ)
 
 
+def leuchtdichte(farbe):
+    rgb = [int(farbe[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    linear = [k / 12.92 if k <= 0.04045 else ((k + 0.055) / 1.055) ** 2.4 for k in rgb]
+    return sum(k * gewicht for k, gewicht in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+
 class Pruefer:
     def __init__(self, schema, gemeinsam, nachbarn=None):
         """nachbarn: weitere Schemas, auf die verwiesen werden darf, unter ihrem Dateinamen (zum Beispiel plan.schema.json)."""
@@ -61,6 +67,15 @@ class Pruefer:
             if stichwort == "$ref":
                 ziel, neue_wurzel = self.aufloesen(soll, wurzel)
                 fehler += self.pruefe(wert, ziel, pfad, neue_wurzel)
+            elif stichwort == "x-mindestkontrast" and isinstance(wert, dict):
+                for rolle in ("text", "akzent"):
+                    paar = [wert.get(k) for k in ("grund", rolle)]
+                    if all(isinstance(f, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", f) for f in paar):
+                        dunkel, hell = sorted(leuchtdichte(f) for f in paar)
+                        if (hell + 0.05) / (dunkel + 0.05) < soll:
+                            fehler.append(f"{pfad}/{rolle}: Kontrast zum Hintergrund muss mindestens {soll}:1 sein.")
+            elif stichwort == "x-mindestkontrast":
+                continue
             elif stichwort == "type":
                 if not any(_ist(wert, t) for t in (soll if isinstance(soll, list) else [soll])):
                     fehler.append(f"{pfad or '/'}: muss vom Typ {soll} sein")
