@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from zipfile import ZipFile
 
-from gratis_spiegel import GPT, MARKT, PLUGIN, SAFE_ZONES, SKILL, SKILL_ZIP, uebernehme
+from gratis_spiegel import DOWNLOADS, MARKT, PLUGIN, SAFE_ZONES, SKILL, uebernehme
 
 
 class GratisSpiegelTest(unittest.TestCase):
@@ -15,14 +15,18 @@ class GratisSpiegelTest(unittest.TestCase):
         self.root = Path(ort.name)
         self.repo = self.root / "repo"
         self.repo.mkdir()
-        self.paket = "paket/creator-profil-1.2.zip"
         self.profil = {"kennung": "creator-profil", "art": "ki", "frei": True, "fassung": "1.2",
-                       "downloads": {"paket_zip": self.paket, "claude_zip": SKILL_ZIP, "gpt": GPT + "/"}}
+                       "downloads": DOWNLOADS.copy()}
         self.zonen = {"kennung": "safe-zones", "art": "werkzeug", "frei": True, "downloads": {}}
         self.markt = {"name": "ugc-werkstatt", "plugins": [{"name": "ugc-werkstatt", "source": "./ugc-werkstatt", "version": "1.2"}]}
-        self.dateien = {self.paket: b"Profilpaket", SKILL_ZIP: b"Profilskill", SAFE_ZONES: b"Safe-Zones",
-                        SKILL + "/SKILL.md": b"Skill", GPT + "/anweisung.md": b"Anweisung",
+        self.dateien = {SAFE_ZONES: b"Werkzeug", SKILL + "/SKILL.md": b"Profilskill",
+                        SKILL + "/vorlagen/profil.md": b"Beispielprofil",
                         PLUGIN: json.dumps({"name": "ugc-werkstatt", "version": "1.2"})}
+        for anbieter in ("claude", "chatgpt"):
+            self.dateien[DOWNLOADS[anbieter + "_datei"]] = json.dumps({
+                "kennung": "creator-profil", "fassung": "1.2", "anbieter": anbieter,
+                "dateien": {"vorlagen/profil.md": "Beispielprofil"}, "medien": {},
+            }).encode()
         self.archiv = self.root / "werkstatt-frei.zip"
         self.summe = self.root / "werkstatt-frei.zip.sha256"
 
@@ -38,15 +42,20 @@ class GratisSpiegelTest(unittest.TestCase):
         uebernehme(self.archiv, self.summe, self.repo)
 
     def test_ersetzen_und_wiederholen(self):
-        (self.repo / "paket").mkdir()
-        (self.repo / "paket/creator-profil-1.1.zip").write_text("alt")
+        alt = ["paket/creator-profil-1.1.zip", "gpt/creator-profil/anweisung.md", "skills/creator-profil.zip",
+               SKILL + "/vorlagen/alt.md"]
+        for name in alt:
+            datei = self.repo / name
+            datei.parent.mkdir(parents=True)
+            datei.write_bytes(b"alte Lieferung")
         behalten = self.repo / "paket/eigene-notiz.txt"
         behalten.write_text("behalten")
         self.baue()
         self.uebernehmen()
         self.uebernehmen()
-        self.assertFalse((self.repo / "paket/creator-profil-1.1.zip").exists())
-        self.assertEqual((self.repo / self.paket).read_bytes(), b"Profilpaket")
+        self.assertTrue(all(not (self.repo / name).exists() for name in alt))
+        for name in DOWNLOADS.values():
+            self.assertEqual((self.repo / name).read_bytes(), self.dateien[name])
         self.assertEqual(behalten.read_text(), "behalten")
 
     def test_summenfehler_lasst_alten_stand_stehen(self):
@@ -55,7 +64,8 @@ class GratisSpiegelTest(unittest.TestCase):
         self.archiv.write_bytes(b"unvollstaendig")
         with self.assertRaisesRegex(ValueError, "Prüfsumme"):
             self.uebernehmen()
-        self.assertEqual((self.repo / self.paket).read_bytes(), b"Profilpaket")
+        for name in DOWNLOADS.values():
+            self.assertEqual((self.repo / name).read_bytes(), self.dateien[name])
 
     def test_fremdes_produkt_und_falscher_download(self):
         self.profil["frei"] = False
@@ -63,14 +73,15 @@ class GratisSpiegelTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Freigabeliste"):
             self.uebernehmen()
         self.profil["frei"] = True
-        self.profil["downloads"]["paket_zip"] = "paket/andere.zip"
+        self.profil["downloads"]["claude_datei"] = "chat/andere.txt"
         self.baue()
         with self.assertRaisesRegex(ValueError, "Downloadziele"):
             self.uebernehmen()
 
     def test_nur_produktpfade(self):
         for name in ("paket/buero-autopilot-1.0.zip", ".github/workflows/extra.yml",
-                     "gpt/anderes/anweisung.md", GPT + "/../datei.md", SKILL + "/.claude/settings.json"):
+                     "paket/creator-profil-1.2.zip", "chat/anderes.txt", "gpt/creator-profil/anweisung.md",
+                     SKILL + "/.claude/settings.json"):
             with self.subTest(name=name):
                 self.dateien[name] = b"x"
                 self.baue()
@@ -86,17 +97,30 @@ class GratisSpiegelTest(unittest.TestCase):
             self.uebernehmen()
 
     def test_fehlender_download(self):
-        del self.dateien[SKILL_ZIP]
+        del self.dateien[DOWNLOADS["chatgpt_datei"]]
         self.baue()
-        with self.assertRaisesRegex(ValueError, "vollständig"):
+        with self.assertRaisesRegex(ValueError, "Pflichtdateien"):
+            self.uebernehmen()
+
+    def test_chatdateien_vertauscht(self):
+        self.dateien[DOWNLOADS["claude_datei"]] = self.dateien[DOWNLOADS["chatgpt_datei"]]
+        self.baue()
+        with self.assertRaisesRegex(ValueError, "Anbieter"):
+            self.uebernehmen()
+        self.assertEqual(list(self.repo.iterdir()), [])
+
+    def test_profilskill_muss_die_aufgefuehrten_dateien_enthalten(self):
+        del self.dateien[SKILL + "/vorlagen/profil.md"]
+        self.baue()
+        with self.assertRaisesRegex(ValueError, "Profilskills"):
             self.uebernehmen()
 
     def test_links_im_ziel(self):
-        (self.repo / "gpt").symlink_to(self.root, target_is_directory=True)
+        (self.repo / "chat").symlink_to(self.root, target_is_directory=True)
         self.baue()
         with self.assertRaisesRegex(ValueError, "symbolischer Link"):
             self.uebernehmen()
-        self.assertFalse((self.root / "creator-profil").exists())
+        self.assertFalse((self.root / "creator-profil-fuer-claude.txt").exists())
 
 
 if __name__ == "__main__":
