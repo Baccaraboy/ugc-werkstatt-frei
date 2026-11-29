@@ -17,14 +17,15 @@ QUELLE = "https://marius-ugc.de/werkstatt/frei/werkstatt-frei.zip"
 MAX_ZIP = 32 * 1024 * 1024
 MAX_INHALT = 64 * 1024 * 1024
 FASSUNG = r"[0-9]+\.[0-9]+(?:\.[0-9]+)?"
-PAKET = re.compile(r"paket/creator-profil-" + FASSUNG + r"\.zip")
+ALTES_PAKET = re.compile(r"paket/creator-profil-" + FASSUNG + r"\.zip")
 MARKT = ".claude-plugin/marketplace.json"
 PLUGIN = "ugc-werkstatt/.claude-plugin/plugin.json"
 SKILL = "ugc-werkstatt/skills/creator-profil"
-GPT = "gpt/creator-profil"
-SKILL_ZIP = "skills/creator-profil.zip"
+DOWNLOADS = {anbieter + "_datei": f"chat/creator-profil-fuer-{anbieter}.txt" for anbieter in ("claude", "chatgpt")}
+ALTES_GPT = "gpt/creator-profil"
+ALTER_SKILL_ZIP = "skills/creator-profil.zip"
 SAFE_ZONES = "werkzeug/safe-zones.html"
-EINZELDATEIEN = {MARKT, PLUGIN, SKILL_ZIP, SAFE_ZONES, "fassungen.json"}
+EINZELDATEIEN = {MARKT, PLUGIN, SAFE_ZONES, "fassungen.json", *DOWNLOADS.values()}
 PROFILDATEI = re.compile(r"(?:[\w-]+/)*[\w-]+(?:\.[\w-]+)*\.(?:html|md|py|json|txt|png|jpg|jpeg|webp|svg)", re.ASCII)
 
 
@@ -46,12 +47,7 @@ def lade(url, ziel, grenze):
 
 
 def erlaubter_pfad(name):
-    if name in EINZELDATEIEN or PAKET.fullmatch(name):
-        return True
-    for wurzel in (SKILL, GPT):
-        if name.startswith(wurzel + "/") and PROFILDATEI.fullmatch(name[len(wurzel) + 1:]):
-            return True
-    return False
+    return name in EINZELDATEIEN or (name.startswith(SKILL + "/") and PROFILDATEI.fullmatch(name[len(SKILL) + 1:]))
 
 
 def pruefe_register(stufe, namen):
@@ -65,13 +61,21 @@ def pruefe_register(stufe, namen):
     version = profil["fassung"]
     if not isinstance(version, str) or not re.fullmatch(FASSUNG, version):
         raise ValueError("Die Profilfassung ist ungültig.")
-    paket = "paket/creator-profil-" + version + ".zip"
-    if (profil["art"] != "ki" or profil["downloads"] != {"paket_zip": paket, "claude_zip": SKILL_ZIP, "gpt": GPT + "/"}
+    if (profil["art"] != "ki" or profil["downloads"] != DOWNLOADS
             or zonen["art"] != "werkzeug" or zonen["downloads"] != {}):
         raise ValueError("Die Produktarten oder Downloadziele weichen ab.")
-    pflicht = EINZELDATEIEN | {paket, SKILL + "/SKILL.md", GPT + "/anweisung.md"}
-    if not pflicht <= namen or {n for n in namen if PAKET.fullmatch(n)} != {paket}:
-        raise ValueError("Das Archiv gehört nicht vollständig zur angegebenen Profilfassung.")
+    if not (EINZELDATEIEN | {SKILL + "/SKILL.md"}) <= namen:
+        raise ValueError("Das Gratisarchiv enthält nicht alle Pflichtdateien.")
+    for anbieter in ("claude", "chatgpt"):
+        inhalt = json.loads((stufe / DOWNLOADS[anbieter + "_datei"]).read_bytes())
+        if (not isinstance(inhalt, dict) or inhalt.get("kennung") != "creator-profil" or inhalt.get("fassung") != version
+                or inhalt.get("anbieter") != anbieter):
+            raise ValueError("Die Chatdatei passt nicht zum Anbieter oder zur Profilfassung.")
+        if not isinstance(inhalt.get("dateien"), dict) or not isinstance(inhalt.get("medien"), dict):
+            raise ValueError("In der Chatdatei fehlt die Liste der Profildateien.")
+        erwartet = {SKILL + "/" + pfad for pfad in (*inhalt["dateien"], *inhalt["medien"])}
+        if namen != EINZELDATEIEN | {SKILL + "/SKILL.md"} | erwartet:
+            raise ValueError("Die Dateien des Profilskills stimmen nicht mit der Chatdatei überein.")
     markt = json.loads((stufe / MARKT).read_bytes())
     plugin = json.loads((stufe / PLUGIN).read_bytes())
     eintraege = markt.get("plugins", [])
@@ -81,7 +85,6 @@ def pruefe_register(stufe, namen):
             or plugin.get("version") != version or set(plugin) - {"name", "version", "description", "author"}
             or set(eintraege[0]) - {"name", "source", "version", "description"}):
         raise ValueError("Die Claude-Manifeste passen nicht zur Profilfassung.")
-    return paket
 
 
 def entpacke(archiv, summe, stufe):
@@ -105,27 +108,27 @@ def entpacke(archiv, summe, stufe):
             ziel.parent.mkdir(parents=True, exist_ok=True)
             with zipdatei.open(datei) as quelle, ziel.open("xb") as ausgabe:
                 shutil.copyfileobj(quelle, ausgabe)
-    return pruefe_register(stufe, namen)
+    pruefe_register(stufe, namen)
 
 
 def uebernehme(archiv, summe, repo):
     repo = repo.resolve(strict=True)
     with tempfile.TemporaryDirectory(prefix="werkstatt-gratis-") as ort:
         stufe = Path(ort)
-        paket = entpacke(archiv, summe, stufe)
-        ziele = EINZELDATEIEN | {GPT, SKILL, paket}
+        entpacke(archiv, summe, stufe)
+        ziele = EINZELDATEIEN | {SKILL, ALTES_GPT, ALTER_SKILL_ZIP}
         alt = repo / "paket"
         if alt.is_symlink():
             raise ValueError("Unerwarteter symbolischer Link im Zielpfad.")
         for datei in alt.glob("creator-profil-*.zip"):
             pfad = datei.relative_to(repo).as_posix()
-            if PAKET.fullmatch(pfad):
+            if ALTES_PAKET.fullmatch(pfad):
                 ziele.add(pfad)
         for name in ziele:
             ziel = repo / name
             if any(teil.is_symlink() for teil in [ziel, *ziel.parents] if teil.is_relative_to(repo)):
                 raise ValueError("Unerwarteter symbolischer Link im Zielpfad.")
-            if ziel.exists() and ziel.is_dir() != (name in {SKILL, GPT}):
+            if ziel.exists() and ziel.is_dir() != (name in {SKILL, ALTES_GPT}):
                 raise ValueError("Unerwarteter Datei- oder Ordnertyp im Ziel.")
         # Der Workflow veröffentlicht erst nach vollständiger Übernahme als einen Git-Commit.
         for name in sorted(ziele):

@@ -4,8 +4,7 @@ Mit dem kostenlosen Creator-Profil richtest du Preise, Nische und Schreibstil f�
 
 ## Einrichten
 
-- **ChatGPT oder Claude-Projekt** – Lade das versionierte ZIP aus `paket/`, entpacke es und öffne `Anleitung.html`.
-- **Claude-App** – Lade `skills/creator-profil.zip` als Skill hoch.
+- **Claude oder ChatGPT** – Lade auf der [Einrichtungsseite](https://marius-ugc.de/werkstatt/einrichten#creator-profil) die Datei für deinen Chat. Zieh sie ins Gespräch und schreib „Richte mein Creator-Profil ein.“ Im Ordner `chat/` findest du dieselben beiden TXT-Dateien.
 - **Claude Code** – Gib `/plugin marketplace add Baccaraboy/ugc-werkstatt-frei` ein und installiere dann `ugc-werkstatt` von diesem Marktplatz.
 - **Safe-Zones** – Lade `werkzeug/safe-zones.html` herunter und öffne die Datei im Browser.
 

@@ -49,7 +49,9 @@ jobs:
       - name: Geänderte Produktdateien veröffentlichen
         shell: bash
         run: |
-          git add -A -- .claude-plugin/marketplace.json fassungen.json gpt/creator-profil paket skills/creator-profil.zip ugc-werkstatt/.claude-plugin/plugin.json ugc-werkstatt/skills/creator-profil werkzeug/safe-zones.html
+          git add -- .claude-plugin/marketplace.json fassungen.json chat/creator-profil-fuer-{claude,chatgpt}.txt ugc-werkstatt/.claude-plugin/plugin.json ugc-werkstatt/skills/creator-profil werkzeug/safe-zones.html
+          # Auch entfernte Dateien der früheren Lieferung erfassen.
+          git ls-files --deleted -z -- 'paket/creator-profil-*.zip' skills/creator-profil.zip gpt/creator-profil | git update-index --force-remove -z --stdin
           if git diff --cached --quiet; then
             echo "Die öffentlichen Dateien sind bereits aktuell."
             exit 0
