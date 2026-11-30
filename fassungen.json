@@ -3,11 +3,6 @@
     "kennung": "creator-profil",
     "art": "ki",
     "name": "Creator-Profil",
-    "ladentext": {
-      "versprechen": "In etwa zehn Minuten fragt dich dein Chat nach deinen Preisen, deiner Nische und deinem Schreibstil. Daraus entsteht dein Profil. Die Werkstatt-Produkte lesen deine Angaben aus diesem Profil. Das Büro-Board übernimmt daraus deine Farben und deine Schrift.",
-      "beispiel": "Du drehst Küchenvideos und schreibst Marken mit „du“ an. Du gibst fünf deiner Nachrichten als Beispiele mit. Wenn du später eine Anfrage zu einem Schneebrett beantwortest, kennt der Chat deine Anrede und greift auf deine hinterlegten Preise zu.",
-      "download": "Du lädst eine Datei für Claude oder für ChatGPT. Darin stecken die Fragen zu deinen Preisen, Themen und deinem Ton. Am Ende bekommst du deine persönliche Profildatei. Für das Gespräch reicht ein kostenloses Konto."
-    },
     "stand": "2026-11-29",
     "neu": "Die Produktbeschreibung zeigt dir, wie das Büro-Board Farben und Schrift aus deinem Profil übernimmt.",
     "frei": true,
