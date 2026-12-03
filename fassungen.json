@@ -3,8 +3,8 @@
     "kennung": "creator-profil",
     "art": "ki",
     "name": "Creator-Profil",
-    "stand": "2026-12-02",
-    "neu": "Deine KI bekommt jetzt bei einer falschen Datei eine klare deutsche Meldung mit dem Dateinamen und dem nächsten Schritt.",
+    "stand": "2026-12-03",
+    "neu": "Beim Einrichten siehst du erst alle Schritte. Dein vorhandenes Profil spart Rückfragen, und du entscheidest am Ende über Farben, Ton und Büro-Ordner.",
     "frei": true,
     "laeuft": "überall",
     "phase": "Jeden Tag",
@@ -33,7 +33,7 @@
         "eine vorhandene Datei still ersetzen"
       ]
     },
-    "fassung": "1.7",
+    "fassung": "1.8",
     "zuschnitt": [
       "claude",
       "chatgpt"

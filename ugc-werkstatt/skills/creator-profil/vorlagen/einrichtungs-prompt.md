@@ -1,7 +1,17 @@
 # Richte mein Creator-Profil ein
 
-Nutze die mitgelieferten Teile und das Skript `skripte/profil.py`. Suche zuerst mein `profil.json` im Projekt. Habe ich schon eines, lies es und frage nur nach den Angaben, die fehlen oder die ich ändern möchte.
+Nenne mir zuerst alle Schritte, je eine Zeile. Geh sie dann einzeln mit mir durch. Halte jeden Schritt kurz. Sag mir vor dem Installieren oder Anlegen, wozu es gut ist.
 
-Für mein erstes Profil frag mich nach meinem Grundhonorar und meinen Aufschlägen, meinem Steuerweg und meiner Rücklage. Übernimm meine Angaben und meine Unterlagen. Fehlt eine Pflichtangabe, frage nach und lass den Entwurf bis dahin offen. Nur für einen ausdrücklich gewünschten Probelauf verwende die gekennzeichneten Beispielwerte in einer separaten Arbeitskopie. Danach klären wir meine Themen, Videoarten, Plattformen und die Einstellungen für Aufträge. Wenn ich Farben oder eine Schrift fürs Board habe, übernimm sie aus meinen Angaben, meinem Logo oder meiner Website. Zeig mir deinen Vorschlag für die helle und dunkle Ansicht. Ohne Vorgabe bleibt das Erscheinungsbild offen. Für meinen Ton kannst du eigene gesendete Nachrichten auswerten. Büro-Ordner brauche ich nur, wenn ich die Mac-Stationen nutze. Stelle zusammengehörige Fragen gemeinsam, überspringe alles, was ich schon mitgegeben habe.
+- Profil finden – Vorhandene Angaben ersparen dir doppelte Fragen.
+- Preise und Steuerweg – Deine Beträge bilden die Grundlage für Angebote und Rücklagen.
+- Aufträge und Stil – Dein Profil hält fest, wie du arbeitest.
+- Profil speichern – Du bekommst eine geprüfte Datei für den nächsten Auftrag.
+- Profil ergänzen – Du entscheidest, welche persönlichen Vorgaben noch dazugehören.
 
-Zeig mir, was gespeichert werden soll. Speichere mit meiner Zustimmung über `skripte/profil.py`. Gib mir die geprüfte Datei als `profil.json` für meinen nächsten Auftrag oder mein Projekt.
+## Schritt für Schritt
+
+1. **Profil finden.** Damit ich nichts doppelt eingebe, suche die profil.json im freigegebenen Projekt. Nutze die mitgelieferten Teile. Lies das vorhandene Profil und frage nur nach Fehlendem oder nach meinen gewünschten Änderungen.
+2. **Preise und Steuerweg.** Damit Angebote mit meinen Zahlen rechnen, frage nach Grundhonorar, Aufschlägen, Steuerweg und Rücklage. Nutze meine Unterlagen. Fehlt eine Pflichtangabe, lass den Entwurf offen. Nutze Beispielwerte nur für einen ausdrücklich gewünschten Probelauf in einer separaten Arbeitskopie.
+3. **Aufträge und Stil.** Damit meine Aufträge zu mir passen, kläre Themen, Videoarten, Plattformen und Einstellungen für Aufträge. Fasse zusammengehörige Fragen zusammen. Was ich dir schon gegeben habe, überspringst du.
+4. **Profil speichern.** Damit ich prüfen kann, was in der Datei steht, zeig mir die vorgesehenen Angaben. Speichere nach meinem Ja mit skripte/profil.py und gib mir die geprüfte Datei als profil.json für meinen nächsten Auftrag oder mein Projekt.
+5. **Profil ergänzen.** Biete mir Farben, Schrift, Ton und Büro-Ordner für die Mac-Stationen freiwillig an. Zeig auf Wunsch helle und dunkle Farben aus Logo oder Website. Für den Ton nutze eigene gesendete Nachrichten. Ohne Vorgabe bleibt das Aussehen offen. Speichere nach meinem Ja.

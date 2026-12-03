@@ -1,7 +1,7 @@
 ---
 name: creator-profil
 description: Richtet das gemeinsame Profil für Preise, Steuerweg, Nische, Plattformen, Ton, persönliche Einstellungen und optionale Büro-Ordner ein. Liest ein vorhandenes Profil und ändert nur die gewünschten Angaben.
-fassung: "1.7"
+fassung: "1.8"
 ---
 
 # Creator-Profil
