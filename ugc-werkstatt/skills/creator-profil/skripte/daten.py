@@ -2,17 +2,18 @@
 # Im Paket liegen sie in regeln/ und formate/; im GPT-Wissen liegen alle Dateien flach in einem Ordner (regeln.json trägt
 # dann jede Regeldatei unter ihrem Namen, formate.json ebenso die Formate). Die Skripte fragen nur hier, nie selbst.
 # Aufruf: python3 skripte/daten.py <name> zeigt eine Regeldatei (zum Nachlesen); --hilfe erklärt es.
-import argparse
 import json
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import eingaben
 
 ORT = Path(__file__).resolve().parent
 
 
 def _json(pfad):
-    with open(pfad, encoding="utf-8") as datei:
-        return json.load(datei)
+    return eingaben.lesen(pfad)
 
 
 def regel(name):
@@ -43,7 +44,7 @@ def format_(name):
 
 
 def main(argumente=None):
-    parser = argparse.ArgumentParser(
+    parser = eingaben.Aufruf(
         description="Zeigt eine Regeldatei dieses Pakets als JSON, zum Beispiel: python3 skripte/daten.py fristen",
         prog="daten.py",
         add_help=False,

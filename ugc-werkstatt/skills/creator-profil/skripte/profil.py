@@ -1,5 +1,4 @@
 # P5a · 25.11.2026 · Ein Schreiber für profil.json im Büro und im Rechenwerkzeug des Chats.
-import argparse
 import json
 import os
 import sys
@@ -7,15 +6,16 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import eingaben
+
 import daten
 from schemapruefer import Pruefer
 from umwandeln import umwandeln
 
 
 def laden(pfad):
-    wert = json.loads(pfad.read_text(encoding="utf-8"))
-    if not isinstance(wert, dict):
-        raise ValueError("Erwartet wird ein JSON-Objekt.")
+    wert = eingaben.lesen(pfad, objekt=True, encoding="utf-8")
     json.dumps(wert, allow_nan=False)
     return wert
 
@@ -90,7 +90,7 @@ def bearbeiten(aktion, ziel, antworten):
 
 
 def main():
-    parser = argparse.ArgumentParser(add_help=False, description="Liest ein Profil, legt es neu an oder ändert nur bestätigte Felder. Ein alter Stand wird beim Lesen im Speicher umgewandelt.")
+    parser = eingaben.Aufruf(add_help=False, description="Liest ein Profil, legt es neu an oder ändert nur bestätigte Felder. Ein alter Stand wird beim Lesen im Speicher umgewandelt.")
     parser.add_argument("--hilfe", action="help")
     parser.add_argument("aktion", choices=["lesen", "anlegen", "aendern"])
     parser.add_argument("--datei", required=True, type=Path, help="Profil im Büro oder Arbeitskopie im Chat")

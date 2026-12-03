@@ -17,6 +17,10 @@ import copy
 import json
 import re
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import eingaben
 
 FASSUNGEN = {"profil": 3, "auftrag": 4, "video-vorgabe": 1}
 
@@ -109,13 +113,12 @@ Zum Schreiben nimm den Schreiber des Formats, zum Beispiel: python3 skripte/auft
 
 
 def main(argumente=None):
-    parser = argparse.ArgumentParser(description=HILFE, formatter_class=argparse.RawDescriptionHelpFormatter, prog="umwandeln.py", add_help=False)
+    parser = eingaben.Aufruf(description=HILFE, formatter_class=argparse.RawDescriptionHelpFormatter, prog="umwandeln.py", add_help=False)
     parser.add_argument("--hilfe", action="help", help="diese Hilfe zeigen")
     parser.add_argument("--datei", required=True)
     optionen = parser.parse_args(argumente)
     try:
-        with open(optionen.datei, encoding="utf-8") as datei:
-            ergebnis = umwandeln(json.load(datei))
+        ergebnis = umwandeln(eingaben.lesen(optionen.datei, objekt=True))
     except (ValueError, OSError, KeyError, TypeError) as fehler:
         print(json.dumps({"fehler": [str(fehler)]}, ensure_ascii=False))
         return 1

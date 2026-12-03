@@ -164,21 +164,22 @@ class Pruefer:
 
 
 def main():
-    import argparse
     import sys
     from pathlib import Path
 
-    parser = argparse.ArgumentParser(add_help=False, description="Prüft eine JSON-Datei gegen ein Schema der Werkstatt.")
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import eingaben
+
+    parser = eingaben.Aufruf(add_help=False, description="Prüft eine JSON-Datei gegen ein Schema der Werkstatt.")
     parser.add_argument("--hilfe", action="help", help="diese Hilfe zeigen")
     parser.add_argument("--datei", required=True, help="die JSON-Datei, die geprüft wird")
     parser.add_argument("--schema", required=True, help="das Schema (…schema.json), gegen das geprüft wird")
     parser.add_argument("--gemeinsam", required=True, help="gemeinsam.schema.json, auf das die Schemas verweisen")
     parser.add_argument("--plan", help="plan.schema.json, wenn das Schema darauf verweist (der Schnittteil der Video-Vorgabe)")
     args = parser.parse_args()
-    laden = lambda pfad: json.loads(Path(pfad).read_text(encoding="utf-8"))  # noqa: E731
     try:
-        nachbarn = {"plan.schema.json": laden(args.plan)} if args.plan else None
-        fehler = Pruefer(laden(args.schema), laden(args.gemeinsam), nachbarn).pruefe(laden(args.datei))
+        nachbarn = {"plan.schema.json": eingaben.lesen(args.plan, objekt=True)} if args.plan else None
+        fehler = Pruefer(eingaben.lesen(args.schema, objekt=True), eingaben.lesen(args.gemeinsam, objekt=True), nachbarn).pruefe(eingaben.lesen(args.datei))
     except (OSError, ValueError) as ausnahme:
         print(json.dumps({"fehler": [str(ausnahme)]}, ensure_ascii=False))
         sys.exit(1)

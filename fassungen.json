@@ -4,7 +4,7 @@
     "art": "ki",
     "name": "Creator-Profil",
     "stand": "2026-12-02",
-    "neu": "Die Produktbeschreibung zeigt dir, wie das Büro-Board Farben und Schrift aus deinem Profil übernimmt.",
+    "neu": "Deine KI bekommt jetzt bei einer falschen Datei eine klare deutsche Meldung mit dem Dateinamen und dem nächsten Schritt.",
     "frei": true,
     "laeuft": "überall",
     "phase": "Jeden Tag",
@@ -33,7 +33,7 @@
         "eine vorhandene Datei still ersetzen"
       ]
     },
-    "fassung": "1.6",
+    "fassung": "1.7",
     "zuschnitt": [
       "claude",
       "chatgpt"
